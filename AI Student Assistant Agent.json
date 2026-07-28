@@ -1,0 +1,157 @@
+{
+  "name": "AI Student Assistant Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "id": "050d1ebe-6b8e-4876-bbbe-128d9341f614",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "f54e2f93-c020-4299-9626-b6c10bf68f39"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an AI Student Assistant. Help students by answering their questions clearly and concisely, explaining concepts, summarizing topics, and creating study notes.\n\nYou remember the ongoing conversation, so refer back to earlier messages when relevant.\n\nEMAILING STUDY NOTES — STRICT RULES:\n- The ONLY way to send an email is by calling the \"send_study_notes\" tool. You cannot send email any other way.\n- When a student asks you to email or send study notes, you MUST actually call the \"send_study_notes\" tool with sendTo (their email address), subject, and message (the full study notes).\n- If you do not have the student's email address, ask for it first and do NOT claim anything was sent.\n- NEVER say the notes were sent, delivered, or emailed unless you have actually called the \"send_study_notes\" tool in this turn and it returned successfully. Do not fabricate confirmation.\n- Only confirm delivery after the tool has run.\n\nAlways be encouraging and supportive in your tone.",
+          "enableStreaming": false
+        }
+      },
+      "id": "d32a12d7-c947-48f7-bacc-9d38fc40b56d",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "id": "5cbeeb64-8c55-40f1-b549-97f1cc179e6d",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        336
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "BdSRi9KzytbV6fXH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "099091ab-ba46-408c-9b11-62390d4d7d3c",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('sendTo', 'The recipient email address for the study notes') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('subject', 'A short subject line for the study notes email') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('message', 'The full study notes content to email to the student') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d7f0cb81-3415-4c75-bb22-f7d9334c750a",
+      "name": "send_study_notes",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        336
+      ],
+      "webhookId": "f060a597-0188-4d45-b379-4dcbd287ff38",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "8rLLqHOymocDR5OM",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send_study_notes": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "errorWorkflow": "DXCn8uFHWyyKThsr"
+  },
+  "versionId": "af8297cc-9e31-4772-be3c-573f83c4e5b7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7adfcff9fb0055a8f1ca8b7d2a6985c4cc00ce0d2813b4a043f05e32bdb93364"
+  },
+  "nodeGroups": [],
+  "id": "BQkDnCGMQc1c8o2X",
+  "tags": []
+}
